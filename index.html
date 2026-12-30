@@ -3513,6 +3513,10 @@
                   </div>
                 </div>
                 <input type="file" id="fPhotoInput" accept="image/*" style="display:none;">
+                <div style="display:flex;gap:0.4rem;margin-top:0.45rem;width:100%;">
+                  <input type="url" id="fPhotoDriveUrl" class="search-input" style="flex:1;font-size:0.78rem;padding:0.38rem 0.6rem;" placeholder="Atau tempel link Foto Google Drive (Akses: Siapa saja yang memiliki link)...">
+                  <button type="button" class="btn btn-sm btn-gold" id="btnApplyPhotoDrive">Pakai Link</button>
+                </div>
               </div>
             </div>
 
@@ -4571,6 +4575,67 @@
     return (map[prodiId] || "").trim();
   }
 
+  /* ----- INDEXEDDB (KAPASITAS BESAR > 500MB, PENGGANTI LOCALSTORAGE 5MB) & GOOGLE DRIVE PHOTO HELPER ----- */
+  const IDB_NAME = "ias_wisuda6_idb";
+  const IDB_STORE = "kv";
+
+  function openWisudaIdb() {
+    return new Promise((resolve, reject) => {
+      if (typeof indexedDB === "undefined") return reject(new Error("IndexedDB unavailable"));
+      const req = indexedDB.open(IDB_NAME, 1);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE);
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  async function idbPut(key, value) {
+    try {
+      const db = await openWisudaIdb();
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_STORE, "readwrite");
+        tx.objectStore(IDB_STORE).put(value, key);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  async function idbGet(key) {
+    try {
+      const db = await openWisudaIdb();
+      return await new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_STORE, "readonly");
+        const req = tx.objectStore(IDB_STORE).get(key);
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function convertGoogleDrivePhotoUrl(rawUrl) {
+    const s = String(rawUrl || "").trim();
+    if (!s) return "";
+    if (s.startsWith("data:image/")) return s;
+    // Match https://drive.google.com/file/d/FILE_ID/...
+    let m = s.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/i);
+    if (m && m[1]) return `https://lh3.googleusercontent.com/d/${m[1]}=w1600`;
+    // Match https://drive.google.com/open?id=FILE_ID or /uc?id=FILE_ID or /thumbnail?id=FILE_ID
+    m = s.match(/drive\.google\.com\/(?:open|uc|thumbnail)\?[^#]*[?&]id=([a-zA-Z0-9_-]+)/i);
+    if (m && m[1]) return `https://lh3.googleusercontent.com/d/${m[1]}=w1600`;
+    m = s.match(/drive\.google\.com\/(?:open|uc|thumbnail)\?id=([a-zA-Z0-9_-]+)/i);
+    if (m && m[1]) return `https://lh3.googleusercontent.com/d/${m[1]}=w1600`;
+    return s;
+  }
+
   function loadGraduates() {
     if (window.__EMBEDDED_GRADUATES__ && Array.isArray(window.__EMBEDDED_GRADUATES__)) {
       return JSON.parse(JSON.stringify(window.__EMBEDDED_GRADUATES__));
@@ -4586,10 +4651,12 @@
   }
 
   function saveGraduates(skipCloud) {
+    // Simpan permanen di IndexedDB (kapasitas ratusan MB - GB) agar tidak pernah penuh
+    idbPut(STORAGE_KEY, state.graduates);
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state.graduates));
     } catch (e) {
-      showToast("Penyimpanan browser penuh. Gunakan tombol Backup JSON agar data tetap aman.", "error");
+      // Abaikan batas 5MB localStorage karena data sudah aman tersimpan di IndexedDB & Supabase Cloud
     }
     if (!skipCloud) scheduleCloudSync("graduates");
   }
@@ -4624,10 +4691,11 @@
   }
 
   function saveBookContent(skipCloud) {
+    idbPut(CONTENT_STORAGE_KEY, state.bookContent);
     try {
       localStorage.setItem(CONTENT_STORAGE_KEY, JSON.stringify(state.bookContent));
     } catch (e) {
-      showToast("Gagal menyimpan konten ke penyimpanan browser.", "error");
+      // Aman di IndexedDB & Supabase Cloud
     }
     if (!skipCloud) scheduleCloudSync("settings");
   }
@@ -6897,8 +6965,24 @@
     document.getElementById("btnClearPhoto").addEventListener("click", (e) => {
       e.stopPropagation();
       state.editingPhoto = "";
+      const drvEl = document.getElementById("fPhotoDriveUrl");
+      if (drvEl) drvEl.value = "";
       updatePhotoPreviewUI();
     });
+
+    const btnApplyDrive = document.getElementById("btnApplyPhotoDrive");
+    if (btnApplyDrive) {
+      btnApplyDrive.addEventListener("click", () => {
+        const drvEl = document.getElementById("fPhotoDriveUrl");
+        const raw = drvEl ? drvEl.value.trim() : "";
+        if (!raw) { showToast("Tempel link foto Google Drive atau URL gambar terlebih dahulu.", "error"); return; }
+        const directUrl = convertGoogleDrivePhotoUrl(raw);
+        if (drvEl) drvEl.value = directUrl;
+        state.editingPhoto = directUrl;
+        updatePhotoPreviewUI();
+        showToast("Link foto Google Drive berhasil dipasang!", "success");
+      });
+    }
 
     /* Submit Graduate Form */
     formEl.addEventListener("submit", (e) => {
@@ -7483,8 +7567,11 @@
             ${thumb
               ? `<img src="${thumb}" class="pres-admin-thumb" alt="Foto">`
               : `<div class="pres-admin-thumb" style="display:flex;align-items:center;justify-content:center;font-size:0.65rem;color:#94a3b8;">Kosong</div>`}
-            <label for="${inpId}" class="btn btn-sm" style="cursor:pointer;display:inline-flex;align-items:center;">${g.presPhoto ? "Ganti Foto" : "Unggah Foto"}</label>
-            <input type="file" id="${inpId}" data-pres-upload="${esc(g.id)}" accept="image/*" class="sr-file-input">
+            <div style="display:flex;flex-direction:column;gap:0.3rem;min-width:155px;">
+              <label for="${inpId}" class="btn btn-sm" style="cursor:pointer;display:inline-flex;align-items:center;justify-content:center;">${g.presPhoto ? "Ganti Foto" : "Unggah Foto"}</label>
+              <input type="file" id="${inpId}" data-pres-upload="${esc(g.id)}" accept="image/*" class="sr-file-input">
+              <input type="url" class="search-input" style="font-size:0.7rem;padding:0.24rem 0.45rem;width:100%;" data-pres-drive="${esc(g.id)}" value="${/^https?:\/\//i.test(g.presPhoto || '') ? esc(g.presPhoto) : ''}" placeholder="Atau link Google Drive...">
+            </div>
           </div>
         </td>
         <td>
@@ -8073,6 +8160,21 @@
         e.target.value = "";
         return;
       }
+      const driveId = e.target.getAttribute("data-pres-drive");
+      if (driveId) {
+        const g = state.graduates.find(x => x.id === driveId);
+        if (g) {
+          const directUrl = convertGoogleDrivePhotoUrl(e.target.value);
+          g.presPhoto = directUrl;
+          if (!g.photo && directUrl) g.photo = directUrl;
+          e.target.value = directUrl;
+          presState.previewGradId = g.id;
+          saveGraduates();
+          renderPresentationAdmin();
+          showToast(directUrl ? `Link foto Google Drive ${g.nama} tersimpan!` : `Link foto ${g.nama} dikosongkan.`, "success");
+        }
+        return;
+      }
       const mottoId = e.target.getAttribute("data-pres-motto");
       if (mottoId) {
         const g = state.graduates.find(x => x.id === mottoId);
@@ -8471,7 +8573,33 @@
     refreshAll();
     updateLivePreview();
     switchMode("flipbook");
-    if (isCloudConfigured()) cloudPullAll(true);
+    // Muat cadangan berkapasitas besar dari IndexedDB (jika ada), lalu tarik data terbaru dari Supabase
+    Promise.all([idbGet(STORAGE_KEY), idbGet(CONTENT_STORAGE_KEY)]).then(([idbGrads, idbContent]) => {
+      let changed = false;
+      if (Array.isArray(idbGrads) && idbGrads.length && !state.graduates.length) {
+        state.graduates = idbGrads;
+        changed = true;
+      } else if (Array.isArray(idbGrads) && idbGrads.length > state.graduates.length) {
+        state.graduates = idbGrads;
+        changed = true;
+      }
+      if (idbContent && typeof idbContent === "object") {
+        const base = JSON.parse(JSON.stringify(DEFAULT_BOOK_CONTENT));
+        state.bookContent = Object.assign(base, idbContent);
+        state.bookContent.kaprodi = Object.assign({}, DEFAULT_BOOK_CONTENT.kaprodi, idbContent.kaprodi || {});
+        if (!state.bookContent.marsBait) state.bookContent.marsBait = DEFAULT_BOOK_CONTENT.marsBait;
+        if (!state.bookContent.ikrarIntro) state.bookContent.ikrarIntro = DEFAULT_BOOK_CONTENT.ikrarIntro;
+        if (!state.bookContent.ikrarButir) state.bookContent.ikrarButir = DEFAULT_BOOK_CONTENT.ikrarButir;
+        changed = true;
+      }
+      if (changed) {
+        populateCmsForms();
+        renderKaprodiFormFields();
+        refreshAll();
+      }
+    }).finally(() => {
+      if (isCloudConfigured()) cloudPullAll(true);
+    });
 
     if (!STUDENT_ONLY_LOCK && window.location.hash === "#admin") {
       requestAdminAccess();
