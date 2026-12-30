@@ -8120,7 +8120,7 @@
      ========================================================= */
   const SUPABASE_CFG_KEY = "ias_wisuda6_supabase_cfg";
   /* __SUPABASE_CFG_START__ */
-  const SUPABASE_EMBEDDED_CONFIG = { url: "", anonKey: "" };
+  const SUPABASE_EMBEDDED_CONFIG = { url: "https://bjhyqnrbowlobgbklauj.supabase.co", anonKey: "sb_publishable_TAnCrl4hfRIgejJgLu-jaw_P2Xpn8Rg" };
   /* __SUPABASE_CFG_END__ */
 
   let cloudSyncTimer = null;
@@ -8314,10 +8314,12 @@
       const [gResp, sResp] = await Promise.all([
         fetch(`${cfg.url}/rest/v1/wisuda_vi_graduates?select=id,payload,sort_order&order=sort_order.asc`, {
           method: "GET",
+          cache: "no-store",
           headers: sbHeaders(cfg)
         }),
         fetch(`${cfg.url}/rest/v1/wisuda_vi_settings?key=eq.book_content&select=payload`, {
           method: "GET",
+          cache: "no-store",
           headers: sbHeaders(cfg)
         })
       ]);
@@ -8424,7 +8426,7 @@
             if (resp.status === 404 || /does not exist|PGRST205/i.test(t)) {
               detail = "Tabel 'wisuda_vi_settings' belum ditemukan di Supabase (HTTP 404). Jalankan dulu file supabase_setup_buku_wisuda_vi_ias.sql di menu SQL Editor Supabase.";
             } else if (resp.status === 401 || resp.status === 403) {
-              detail = "Kunci API ditolak Supabase (HTTP " + resp.status + "). Periksa kembali Publishable / Anon Key dari Project Settings -> API Keys.";
+              detail = "HTTP " + resp.status + " dari Supabase: " + (t || resp.statusText) + " — Pastikan skrip SQL terbaru (dengan GRANT anon) sudah dijalankan dan Publishable Key sesuai proyek.";
             }
             throw new Error(detail);
           }
