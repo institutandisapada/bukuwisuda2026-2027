@@ -4027,6 +4027,7 @@
             <button type="button" class="btn btn-primary" id="btnCloudPushAll">Kirim Semua ke Cloud (Push)</button>
             <button type="button" class="btn btn-success" id="btnCloudPullAll">Tarik dari Cloud (Pull)</button>
           </div>
+          <div id="cloudDiagBox" style="display:none;font-size:0.77rem;line-height:1.45;padding:0.65rem 0.85rem;border-radius:10px;background:rgba(15,23,42,0.75);border:1px solid rgba(248,113,113,0.45);color:#fecaca;"></div>
           <div style="margin-top:0.35rem;padding-top:0.85rem;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;justify-content:space-between;">
             <div style="font-size:0.77rem;color:#cbd5e1;max-width:340px;">Unduh file <strong>index.html</strong> yang sudah tertanam koneksi Supabase Anda agar langsung siap diunggah ke repositori GitHub Pages.</div>
             <button type="button" class="btn btn-gold" id="btnExportGithubIndex">Download index.html Siap Upload GitHub</button>
@@ -8125,19 +8126,23 @@
   let cloudSyncTimer = null;
   let cloudSyncBusy = false;
 
+  function normalizeSupabaseUrl(rawUrl) {
+    return String(rawUrl || "").trim().replace(/\/+$/, "").replace(/\/rest\/v1$/i, "").replace(/\/+$/, "");
+  }
+
   function getSupabaseConfig() {
     try {
       const raw = localStorage.getItem(SUPABASE_CFG_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
         if (parsed && parsed.url && parsed.anonKey) {
-          return { url: String(parsed.url).trim().replace(/\/+$/, ""), anonKey: String(parsed.anonKey).trim() };
+          return { url: normalizeSupabaseUrl(parsed.url), anonKey: String(parsed.anonKey).trim() };
         }
       }
     } catch (e) { /* ignore */ }
     if (SUPABASE_EMBEDDED_CONFIG && SUPABASE_EMBEDDED_CONFIG.url && SUPABASE_EMBEDDED_CONFIG.anonKey) {
       return {
-        url: String(SUPABASE_EMBEDDED_CONFIG.url).trim().replace(/\/+$/, ""),
+        url: normalizeSupabaseUrl(SUPABASE_EMBEDDED_CONFIG.url),
         anonKey: String(SUPABASE_EMBEDDED_CONFIG.anonKey).trim()
       };
     }
@@ -8173,11 +8178,15 @@
   }
 
   function sbHeaders(cfg, extra) {
-    return Object.assign({
+    const h = {
       "apikey": cfg.anonKey,
-      "Authorization": "Bearer " + cfg.anonKey,
       "Content-Type": "application/json"
-    }, extra || {});
+    };
+    // Only send Authorization Bearer for legacy JWT anon keys (eyJ...); sb_publishable_ keys must only use apikey
+    if (cfg.anonKey && cfg.anonKey.split(".").length === 3 && cfg.anonKey.startsWith("eyJ")) {
+      h["Authorization"] = "Bearer " + cfg.anonKey;
+    }
+    return Object.assign(h, extra || {});
   }
 
   function scheduleCloudSync(scope) {
@@ -8350,9 +8359,16 @@
   }
 
   function exportGithubReadyIndexHtml() {
-    const cfg = getSupabaseConfig();
+    const urlEl = document.getElementById("sbProjectUrl");
+    const keyEl = document.getElementById("sbAnonKey");
+    const inputUrl = normalizeSupabaseUrl(urlEl ? urlEl.value : "");
+    const inputKey = (keyEl ? keyEl.value : "").trim();
+    if (inputUrl && inputKey) {
+      try { localStorage.setItem(SUPABASE_CFG_KEY, JSON.stringify({ url: inputUrl, anonKey: inputKey })); } catch (e) {}
+    }
+    const cfg = (inputUrl && inputKey) ? { url: inputUrl, anonKey: inputKey } : getSupabaseConfig();
     if (!cfg.url || !cfg.anonKey) {
-      showToast("Simpan dulu Supabase Project URL & Publishable/Anon Key sebelum mengunduh index.html.", "error");
+      showToast("Isi dulu Supabase Project URL & Publishable/Anon Key sebelum mengunduh index.html.", "error");
       return;
     }
     const docHtml = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
@@ -8385,8 +8401,9 @@
     const btnSaveTest = document.getElementById("btnSaveTestSupabase");
     if (btnSaveTest) {
       btnSaveTest.addEventListener("click", async () => {
-        const u = (urlEl ? urlEl.value : "").trim().replace(/\/+$/, "");
+        const u = normalizeSupabaseUrl(urlEl ? urlEl.value : "");
         const k = (keyEl ? keyEl.value : "").trim();
+        if (urlEl) urlEl.value = u;
         if (!u || !k) {
           showToast("Isi Supabase Project URL dan Publishable/Anon Key terlebih dahulu.", "error");
           return;
@@ -8400,15 +8417,32 @@
             method: "GET",
             headers: sbHeaders({ url: u, anonKey: k })
           });
+          const diagEl = document.getElementById("cloudDiagBox");
           if (!resp.ok) {
             const t = await resp.text();
-            throw new Error(t || ("HTTP " + resp.status));
+            let detail = `HTTP ${resp.status}: ${t || resp.statusText}`;
+            if (resp.status === 404 || /does not exist|PGRST205/i.test(t)) {
+              detail = "Tabel 'wisuda_vi_settings' belum ditemukan di Supabase (HTTP 404). Jalankan dulu file supabase_setup_buku_wisuda_vi_ias.sql di menu SQL Editor Supabase.";
+            } else if (resp.status === 401 || resp.status === 403) {
+              detail = "Kunci API ditolak Supabase (HTTP " + resp.status + "). Periksa kembali Publishable / Anon Key dari Project Settings -> API Keys.";
+            }
+            throw new Error(detail);
           }
+          if (diagEl) diagEl.style.display = "none";
           setCloudBadge("Terhubung ke Supabase ✓", "ok");
           showToast("Koneksi Supabase berhasil! Anda bisa langsung Push/Pull atau Download index.html.", "success");
         } catch (err) {
+          const diagEl = document.getElementById("cloudDiagBox");
+          let msg = (err && err.message) ? err.message : "Koneksi gagal.";
+          if (/Failed to fetch|NetworkError|Load failed|CORS/i.test(msg)) {
+            msg = "Koneksi keluar diblokir oleh mode pratinjau (Canvas) atau jaringan. Tidak masalah: klik langsung tombol 'Download index.html Siap Upload GitHub', lalu buka file index.html tersebut di browser (Chrome/Edge) atau unggah ke GitHub Pages — koneksi Supabase akan aktif normal di sana.";
+          }
+          if (diagEl) {
+            diagEl.textContent = "Detail: " + msg;
+            diagEl.style.display = "block";
+          }
           setCloudBadge("Koneksi Gagal", "err");
-          showToast("Koneksi gagal. Pastikan skrip SQL sudah dijalankan di Supabase dan URL/Key sesuai.", "error");
+          showToast(msg, "error");
         }
       });
     }
