@@ -4893,16 +4893,19 @@
       ${rekHtml}
     ` : `<div class="doc-title">PIMPINAN DAN STAF REKTORAT</div>` + renderEmptyState("Pimpinan & Staf Rektorat"), "iii");
 
-    const fhHtml = parseStaffLines(bc.pimHukum, true);
-    const fbHtml = parseStaffLines(bc.pimBisnis, true);
-    const pFakultas = wrapOfficialPage((fhHtml || fbHtml) ? `
-      <div class="doc-title" style="font-size:13px;margin-bottom:1px;">PIMPINAN DAN STAF</div>
-      <div class="doc-subtitle" style="font-size:11.5px;margin-bottom:6px;">FAKULTAS HUKUM</div>
-      ${fhHtml || '<div style="font-size:10.5px;color:#64748b;margin-bottom:8px;">Belum diisi</div>'}
-      <div class="doc-title" style="font-size:13px;margin-bottom:1px;border-top:1px solid #cbd5e1;padding-top:8px;margin-top:8px;">PIMPINAN DAN STAF</div>
-      <div class="doc-subtitle" style="font-size:11.5px;margin-bottom:6px;">FAKULTAS BISNIS</div>
-      ${fbHtml || '<div style="font-size:10.5px;color:#64748b;">Belum diisi</div>'}
-    ` : `<div class="doc-title">PIMPINAN FAKULTAS</div>` + renderEmptyState("Pimpinan Fakultas Hukum & Bisnis"), "iv");
+    const fhHtml = parseStaffLines(bc.pimHukum, false);
+    const pFakultasHukum = wrapOfficialPage(fhHtml ? `
+      <div class="doc-title" style="font-size:14px;margin-bottom:2px;">PIMPINAN DAN STAF</div>
+      <div class="doc-subtitle" style="margin-bottom:10px;">FAKULTAS HUKUM</div>
+      ${fhHtml}
+    ` : `<div class="doc-title">PIMPINAN DAN STAF FAKULTAS HUKUM</div>` + renderEmptyState("Pimpinan & Staf Fakultas Hukum"), "iv");
+
+    const fbHtml = parseStaffLines(bc.pimBisnis, false);
+    const pFakultasBisnis = wrapOfficialPage(fbHtml ? `
+      <div class="doc-title" style="font-size:14px;margin-bottom:2px;">PIMPINAN DAN STAF</div>
+      <div class="doc-subtitle" style="margin-bottom:10px;">FAKULTAS BISNIS</div>
+      ${fbHtml}
+    ` : `<div class="doc-title">PIMPINAN DAN STAF FAKULTAS BISNIS</div>` + renderEmptyState("Pimpinan & Staf Fakultas Bisnis"), "v");
 
     const marsStanzas = String(bc.marsBait || "").split(/\r?\n\s*\r?\n/).map(s => s.trim()).filter(Boolean);
     const marsHtml = marsStanzas.map((stanza, idx) => {
@@ -4943,7 +4946,7 @@
         ? `<div style="font-size:11.6px;line-height:1.5;color:#0f172a;">${marsHtml}</div>`
         : `<div style="margin-top:16px;padding:18px;border:1.2px dashed #cbd5e1;border-radius:8px;text-align:center;color:#64748b;font-size:11px;font-family:'Segoe UI',sans-serif;">Audio resmi Mars Institut Andi Sapada siap diputar di atas.<br>Lirik teks dapat ditambahkan kapan saja melalui Dashboard Admin → Mars &amp; Ikrar.</div>`
       }
-    `, "v");
+    `, "vi");
 
     const ikrarList = String(bc.ikrarButir || "").split(/\r?\n/).map(x => x.trim()).filter(Boolean);
     const ikrarPlayerHtml = `
@@ -4976,7 +4979,7 @@
           ${ikrarList.map(item => `<li style="margin-bottom:9px;">${esc(item)}</li>`).join("")}
         </ol>
       ` : renderEmptyState("Ikrar Alumni")}
-    `, "vi");
+    `, "vii");
 
     const sk1HasData = bc.skNomor || bc.skTentang || bc.skMenimbang || bc.skMengingat;
     const pSk1 = wrapOfficialPage(sk1HasData ? `
@@ -4990,7 +4993,7 @@
         ${bc.skMenimbang ? `<div style="display:grid;grid-template-columns:80px 10px 1fr;margin-bottom:7px;"><div>Menimbang</div><div>:</div><div>${nl2br(bc.skMenimbang)}</div></div>` : ""}
         ${bc.skMengingat ? `<div style="display:grid;grid-template-columns:80px 10px 1fr;"><div>Mengingat</div><div>:</div><div>${nl2br(bc.skMengingat)}</div></div>` : ""}
       </div>
-    ` : `<div class="doc-title">SURAT KEPUTUSAN WISUDA</div>` + renderEmptyState("Surat Keputusan (Hal. 1)"), "vii");
+    ` : `<div class="doc-title">SURAT KEPUTUSAN WISUDA</div>` + renderEmptyState("Surat Keputusan (Hal. 1)"), "viii");
 
     const sk2HasData = bc.skMemperhatikan || bc.skMenetapkan || bc.skTanggal;
     const pSk2 = wrapOfficialPage(sk2HasData ? `
@@ -5005,13 +5008,14 @@
         ${bc.kpNama ? `<div class="sign-visual"><img class="stamp-img" src="${ASSETS.stamp}" alt="Stempel"><img class="ttd-img" src="${ASSETS.signature}" alt="Tanda Tangan"></div><div class="sign-name">${esc(bc.kpNama)}</div>` : ""}
         ${bc.kpNuptk ? `<div>${esc(bc.kpNuptk)}</div>` : ""}
       </div>
-    ` : `<div class="doc-title">SURAT KEPUTUSAN (LANJUTAN)</div>` + renderEmptyState("Surat Keputusan (Hal. 2)"), "viii");
+    ` : `<div class="doc-title">SURAT KEPUTUSAN (LANJUTAN)</div>` + renderEmptyState("Surat Keputusan (Hal. 2)"), "ix");
 
     return [
       { type: "opening", key: "pengantar", title: "Kata Pengantar", html: pKataPengantar },
       { type: "opening", key: "visimisi", title: "Visi, Misi & Tujuan", html: pVisiMisi },
       { type: "opening", key: "pimpinan", title: "Pimpinan & Staf Rektorat", html: pRektorat },
-      { type: "opening", key: "fakultas", title: "Pimpinan Fakultas Hukum & Bisnis", html: pFakultas },
+      { type: "opening", key: "fakultas-hukum", title: "Pimpinan & Staf Fakultas Hukum", html: pFakultasHukum },
+      { type: "opening", key: "fakultas-bisnis", title: "Pimpinan & Staf Fakultas Bisnis", html: pFakultasBisnis },
       { type: "opening", key: "mars", title: "Mars Institut Andi Sapada", html: pMars },
       { type: "opening", key: "ikrar", title: "Ikrar Alumni", html: pIkrar },
       { type: "opening", key: "sk", title: "Surat Keputusan Wisuda (1)", html: pSk1 },
