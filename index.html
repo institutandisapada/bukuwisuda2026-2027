@@ -3648,7 +3648,8 @@
             <button type="button" class="btn" id="btnExportJson">Backup JSON</button>
             <label for="importJsonInput" class="btn" id="btnImportJson" style="cursor:pointer;display:inline-flex;align-items:center;">Impor JSON</label>
             <input type="file" id="importJsonInput" accept=".json,application/json" class="sr-file-input">
-            <button type="button" class="btn btn-danger" id="btnResetDemoData">Kosongkan Semua Data</button>
+            <button type="button" class="btn" id="btnClearAllPhotos" style="border-color:rgba(245,158,11,0.65);background:rgba(245,158,11,0.16);color:#fde68a;">Hapus Semua Foto</button>
+            <button type="button" class="btn btn-danger" id="btnResetDemoData">Hapus Semua Data Wisudawan</button>
           </div>
         </div>
 
@@ -3965,6 +3966,7 @@
             <select class="search-input" id="presStartProdi" title="Pilih Program Studi yang duluan ditampilkan" style="min-width:210px;"></select>
             <button type="button" class="btn btn-gold" id="btnStartPresentation">Mulai Presentasi Full Layar</button>
             <button type="button" class="btn btn-primary" id="btnDownloadPptx">Download PowerPoint (.pptx)</button>
+            <button type="button" class="btn btn-danger" id="btnClearAllPhotosPres">Hapus Semua Foto</button>
           </div>
         </div>
 
@@ -7135,14 +7137,54 @@
       showToast(`Berhasil mengimpor ${count} data wisudawan!`, "success");
     });
 
+    function triggerClearAllPhotos() {
+      if (!state.graduates.length) {
+        showToast("Belum ada data wisudawan yang tersimpan.", "info");
+        return;
+      }
+      openConfirm(
+        "Hapus Semua Foto Wisudawan",
+        `Kosongkan seluruh foto buku & foto presentasi dari ${state.graduates.length} wisudawan? Biodata (nama, NIM, no. alumni, judul, IPK, dan motto) tetap aman dan tidak terhapus. Perubahan juga akan disinkronkan ke Supabase Cloud.`,
+        () => {
+          state.graduates.forEach(g => {
+            g.photo = "";
+            g.presPhoto = "";
+          });
+          state.editingPhoto = "";
+          state.editingPresPhoto = "";
+          const drvEl = document.getElementById("fPhotoDriveUrl");
+          if (drvEl) drvEl.value = "";
+          saveGraduates();
+          if (typeof updatePhotoPreviewUI === "function") updatePhotoPreviewUI();
+          refreshAll();
+          if (typeof renderPresentationAdmin === "function") renderPresentationAdmin();
+          showToast("Seluruh foto wisudawan berhasil dihapus (biodata tetap aman).", "success");
+        }
+      );
+    }
+
+    const btnClearAllPhotos = document.getElementById("btnClearAllPhotos");
+    if (btnClearAllPhotos) btnClearAllPhotos.addEventListener("click", triggerClearAllPhotos);
+    const btnClearAllPhotosPres = document.getElementById("btnClearAllPhotosPres");
+    if (btnClearAllPhotosPres) btnClearAllPhotosPres.addEventListener("click", triggerClearAllPhotos);
+
     document.getElementById("btnResetDemoData").addEventListener("click", () => {
-      openConfirm("Kosongkan Semua Data Wisudawan", "Hapus seluruh data wisudawan yang tersimpan saat ini?", () => {
-        state.graduates = [];
-        saveGraduates();
-        refreshAll();
-        resetForm();
-        showToast("Seluruh data wisudawan telah dikosongkan.", "success");
-      });
+      if (!state.graduates.length) {
+        showToast("Data wisudawan sudah kosong.", "info");
+        return;
+      }
+      openConfirm(
+        "Hapus Semua Data Wisudawan",
+        `Hapus permanen seluruh ${state.graduates.length} data wisudawan beserta fotonya? Perubahan ini juga akan langsung disinkronkan ke Supabase Cloud.`,
+        () => {
+          state.graduates = [];
+          saveGraduates();
+          refreshAll();
+          resetForm();
+          if (typeof renderPresentationAdmin === "function") renderPresentationAdmin();
+          showToast("Seluruh data wisudawan telah dihapus.", "success");
+        }
+      );
     });
 
     window.addEventListener("resize", () => {
