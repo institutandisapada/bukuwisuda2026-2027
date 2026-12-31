@@ -7144,8 +7144,9 @@
       }
       openConfirm(
         "Hapus Semua Foto Wisudawan",
-        `Kosongkan seluruh foto buku & foto presentasi dari ${state.graduates.length} wisudawan? Biodata (nama, NIM, no. alumni, judul, IPK, dan motto) tetap aman dan tidak terhapus. Perubahan juga akan disinkronkan ke Supabase Cloud.`,
-        () => {
+        `Kosongkan seluruh foto buku & foto presentasi dari ${state.graduates.length} wisudawan? Biodata tetap aman. Tunggu hingga muncul konfirmasi selesai di Supabase sebelum me-refresh halaman.`,
+        async () => {
+          clearTimeout(cloudSyncTimer);
           state.graduates.forEach(g => {
             g.photo = "";
             g.presPhoto = "";
@@ -7154,11 +7155,22 @@
           state.editingPresPhoto = "";
           const drvEl = document.getElementById("fPhotoDriveUrl");
           if (drvEl) drvEl.value = "";
-          saveGraduates();
+          await idbPut(STORAGE_KEY, state.graduates);
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.graduates)); } catch (e) {}
           if (typeof updatePhotoPreviewUI === "function") updatePhotoPreviewUI();
           refreshAll();
           if (typeof renderPresentationAdmin === "function") renderPresentationAdmin();
-          showToast("Seluruh foto wisudawan berhasil dihapus (biodata tetap aman).", "success");
+          if (isCloudConfigured()) {
+            showToast("Menghapus semua foto di database Supabase, mohon tunggu sebentar...", "info");
+            const ok = await cloudPushGraduates(true);
+            if (ok) {
+              showToast("Selesai! Seluruh foto wisudawan berhasil dihapus permanen di browser & Supabase.", "success");
+            } else {
+              showToast("Foto terhapus di browser, tetapi gagal sinkron ke Supabase. Klik 'Kirim Semua ke Cloud (Push)' di tab Cloud & Akun.", "error");
+            }
+          } else {
+            showToast("Seluruh foto wisudawan berhasil dihapus (biodata tetap aman).", "success");
+          }
         }
       );
     }
@@ -7175,14 +7187,26 @@
       }
       openConfirm(
         "Hapus Semua Data Wisudawan",
-        `Hapus permanen seluruh ${state.graduates.length} data wisudawan beserta fotonya? Perubahan ini juga akan langsung disinkronkan ke Supabase Cloud.`,
-        () => {
+        `Hapus permanen seluruh ${state.graduates.length} data wisudawan beserta fotonya di browser & database Supabase? Tunggu hingga muncul notifikasi selesai sebelum me-refresh halaman.`,
+        async () => {
+          clearTimeout(cloudSyncTimer);
           state.graduates = [];
-          saveGraduates();
+          await idbPut(STORAGE_KEY, []);
+          try { localStorage.setItem(STORAGE_KEY, "[]"); } catch (e) {}
           refreshAll();
           resetForm();
           if (typeof renderPresentationAdmin === "function") renderPresentationAdmin();
-          showToast("Seluruh data wisudawan telah dihapus.", "success");
+          if (isCloudConfigured()) {
+            showToast("Menghapus seluruh data di database Supabase, mohon tunggu sebentar...", "info");
+            const ok = await cloudPushGraduates(true);
+            if (ok) {
+              showToast("Selesai! Seluruh data wisudawan berhasil dihapus permanen di browser & Supabase.", "success");
+            } else {
+              showToast("Data kosong di browser, tetapi gagal menghapus di Supabase. Periksa koneksi lalu klik 'Kirim Semua ke Cloud (Push)'.", "error");
+            }
+          } else {
+            showToast("Seluruh data wisudawan telah dihapus.", "success");
+          }
         }
       );
     });
@@ -8384,11 +8408,24 @@
         const existingRows = await existingResp.json();
         const localIds = new Set(state.graduates.map(g => String(g.id)));
         const staleIds = existingRows.map(r => String(r.id)).filter(id => !localIds.has(id));
-        for (const sid of staleIds) {
-          await fetch(`${cfg.url}/rest/v1/wisuda_vi_graduates?id=eq.${encodeURIComponent(sid)}`, {
+        if (staleIds.length && state.graduates.length === 0) {
+          // Hapus massal 1 permintaan agar instan dan tuntas
+          const delAllResp = await fetch(`${cfg.url}/rest/v1/wisuda_vi_graduates?id=neq.___none___`, {
             method: "DELETE",
-            headers: sbHeaders(cfg)
+            headers: sbHeaders(cfg, { "Prefer": "return=minimal" })
           });
+          if (!delAllResp.ok) {
+            const errTxt = await delAllResp.text();
+            throw new Error(errTxt || ("HTTP " + delAllResp.status));
+          }
+        } else {
+          for (let d = 0; d < staleIds.length; d += 25) {
+            const batch = staleIds.slice(d, d + 25).map(id => `"${id.replace(/"/g, '\"')}"`).join(",");
+            await fetch(`${cfg.url}/rest/v1/wisuda_vi_graduates?id=in.(${encodeURIComponent(batch)})`, {
+              method: "DELETE",
+              headers: sbHeaders(cfg, { "Prefer": "return=minimal" })
+            });
+          }
         }
       }
 
