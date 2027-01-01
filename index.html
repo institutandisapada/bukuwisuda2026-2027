@@ -487,35 +487,416 @@
   }
   .staff-role { font-weight: 700; color: #0f172a; margin-top: 3px; }
 
-  /* UCAPAN SELAMAT ROUNDED BOXES (SAMPUL 2) */
-  .congrats-box {
-    border: 1.2px solid #334155;
-    border-radius: 16px;
-    padding: 8px 10px;
-    margin-bottom: 7px;
+  /* HALAMAN UCAPAN SELAMAT & SUKSES — FULL KERTAS ROYAL GALA EDITION */
+  .ucapan-fullpage {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    padding: 8px;
+    background:
+      radial-gradient(ellipse at 50% 10%, rgba(37, 99, 235, 0.42) 0%, transparent 55%),
+      radial-gradient(ellipse at 18% 85%, rgba(234, 179, 8, 0.16) 0%, transparent 50%),
+      radial-gradient(ellipse at 85% 82%, rgba(234, 179, 8, 0.14) 0%, transparent 48%),
+      linear-gradient(160deg, #0c2c66 0%, #071b40 48%, #040e24 100%);
+    overflow: hidden;
+    color: #ffffff;
+    box-sizing: border-box;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .ucapan-bg-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .ucapan-sheet {
+    position: relative;
+    z-index: 2;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 12px 14px 10px;
+    border: 1.8px solid rgba(250, 204, 21, 0.88);
+    border-radius: 5px;
+    background: linear-gradient(180deg, rgba(10, 30, 72, 0.36) 0%, rgba(5, 16, 40, 0.56) 100%);
+    box-shadow:
+      inset 0 0 0 3px rgba(5, 16, 40, 0.72),
+      inset 0 0 0 4.2px rgba(253, 224, 71, 0.45),
+      0 0 28px rgba(0, 0, 0, 0.35);
+    overflow: hidden;
+    box-sizing: border-box;
+  }
+  .ucapan-flourish {
+    position: absolute;
+    width: 34px;
+    height: 34px;
+    pointer-events: none;
+    z-index: 3;
+    opacity: 0.92;
+  }
+  .ucapan-flourish.tl { top: 4px; left: 4px; }
+  .ucapan-flourish.tr { top: 4px; right: 4px; transform: scaleX(-1); }
+  .ucapan-flourish.bl { bottom: 4px; left: 4px; transform: scaleY(-1); }
+  .ucapan-flourish.br { bottom: 4px; right: 4px; transform: scale(-1, -1); }
+  .ucapan-watermark {
+    position: absolute;
+    left: 50%;
+    top: 55%;
+    transform: translate(-50%, -50%);
+    width: 260px;
+    height: auto;
+    opacity: 0.055;
+    pointer-events: none;
+    z-index: 0;
+    filter: brightness(1.4);
+  }
+  .ucapan-banner {
+    position: relative;
+    z-index: 2;
     text-align: center;
-    background: rgba(255,255,255,0.92);
+    padding: 2px 10px 8px;
+    margin-bottom: 8px;
+    border-bottom: 1px solid rgba(253, 224, 71, 0.38);
+    flex-shrink: 0;
   }
-  .congrats-box h4 {
-    font-size: 9.8px;
+  .ucapan-crest-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 4px;
+  }
+  .ucapan-crest-line {
+    flex: 1;
+    max-width: 96px;
+    height: 1.5px;
+    background: linear-gradient(90deg, transparent, #fde047 55%, #f59e0b);
+  }
+  .ucapan-crest-line.right {
+    background: linear-gradient(90deg, #f59e0b, #fde047 45%, transparent);
+  }
+  .ucapan-crest-diamond {
+    color: #fde047;
+    font-size: 8px;
+    line-height: 1;
+  }
+  .ucapan-crest-logo {
+    width: 36px;
+    height: 36px;
+    object-fit: contain;
+    padding: 3px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.06) 100%);
+    border: 1.6px solid rgba(253, 224, 71, 0.85);
+    box-shadow: 0 0 16px rgba(250, 204, 21, 0.36);
+  }
+  .ucapan-banner-eyebrow {
+    font-family: 'Georgia', 'Times New Roman', serif;
+    font-size: 14.5px;
+    font-weight: 800;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    background: linear-gradient(180deg, #fffbeb 0%, #fde047 45%, #d97706 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 2px;
+    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.45));
+  }
+  .ucapan-banner-title {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    font-size: 9.6px;
     font-weight: 700;
-    margin-bottom: 4px;
-    color: #0f172a;
+    line-height: 1.35;
+    color: #f8fafc;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
   }
-  .congrats-person {
-    margin-bottom: 4px;
-    font-size: 9px;
-    line-height: 1.24;
+  .ucapan-banner-sub {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 4px;
+    padding: 2px 13px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, rgba(234, 179, 8, 0.14), rgba(250, 204, 21, 0.28), rgba(234, 179, 8, 0.14));
+    border: 1px solid rgba(253, 224, 71, 0.55);
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    font-size: 8.2px;
+    font-weight: 800;
+    color: #fef08a;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
   }
-  .congrats-person strong {
-    text-decoration: underline;
-    display: block;
-    font-size: 9.2px;
+  .ucapan-stack {
+    position: relative;
+    z-index: 2;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 8px;
   }
-  .congrats-grid {
+  .ucapan-grid {
+    position: relative;
+    z-index: 2;
+    flex: 1;
+    min-height: 0;
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 6px;
+    gap: 8px;
+    align-content: stretch;
+  }
+  .congrats-box {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    border: 1.4px solid rgba(250, 204, 21, 0.78);
+    border-top: 3px solid #eab308;
+    border-radius: 11px;
+    padding: 9px 13px;
+    text-align: center;
+    background:
+      radial-gradient(circle at 50% 0%, rgba(254, 249, 195, 0.45) 0%, transparent 58%),
+      linear-gradient(160deg, rgba(255, 255, 255, 0.98) 0%, rgba(254, 250, 236, 0.96) 100%);
+    box-shadow:
+      0 8px 20px rgba(2, 10, 28, 0.42),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.75);
+    overflow: hidden;
+  }
+  .congrats-box::before,
+  .congrats-box::after {
+    content: "✦";
+    position: absolute;
+    top: 4px;
+    font-size: 7.5px;
+    color: rgba(217, 119, 6, 0.55);
+    pointer-events: none;
+  }
+  .congrats-box::before { left: 7px; }
+  .congrats-box::after { right: 7px; }
+  .congrats-box h4 {
+    font-family: 'Georgia', 'Times New Roman', serif;
+    font-size: 11px;
+    font-weight: 700;
+    margin: 0 0 4px 0;
+    color: #0b2454;
+    letter-spacing: 0.025em;
+    line-height: 1.24;
+    text-transform: uppercase;
+  }
+  .congrats-divider {
+    width: 58px;
+    height: 1.6px;
+    background: linear-gradient(90deg, transparent, #d97706 35%, #f59e0b 65%, transparent);
+    margin: 0 auto 6px;
+    flex-shrink: 0;
+  }
+  .ucapan-people-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 7px 10px;
+    width: 100%;
+  }
+  .congrats-person {
+    margin-bottom: 3px;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    font-size: 10px;
+    line-height: 1.32;
+    color: #334155;
+  }
+  .congrats-person:last-child {
+    margin-bottom: 0;
+  }
+  .congrats-person strong {
+    display: block;
+    font-size: 10.9px;
+    font-weight: 800;
+    color: #091a3a;
+    letter-spacing: 0.01em;
+  }
+  .congrats-person-role {
+    display: block;
+    font-size: 9.2px;
+    font-style: italic;
+    color: #92400e;
+    font-weight: 700;
+  }
+  .congrats-person.has-photo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-align: left;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.96), rgba(254, 249, 195, 0.35));
+    border: 1px solid rgba(217, 119, 6, 0.38);
+    border-radius: 10px;
+    padding: 5px 11px 5px 5px;
+    margin-bottom: 0;
+    box-shadow: 0 3px 10px rgba(11, 36, 84, 0.12);
+    max-width: 100%;
+  }
+  .congrats-person.has-photo.solo-spotlight {
+    padding: 6px 14px 6px 6px;
+    gap: 12px;
+    min-width: 78%;
+  }
+  .ucapan-avatar-wrap {
+    position: relative;
+    width: 50px;
+    height: 60px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 2px solid #d97706;
+    box-shadow: 0 3px 10px rgba(11, 36, 84, 0.25);
+    flex-shrink: 0;
+    background: linear-gradient(145deg, #0f295c, #1e3a8a);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .congrats-person.has-photo.solo-spotlight .ucapan-avatar-wrap {
+    width: 58px;
+    height: 70px;
+    border-radius: 9px;
+  }
+  .ucapan-avatar {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 15%;
+    display: block;
+  }
+  .ucapan-avatar-fallback {
+    font-family: 'Georgia', serif;
+    font-size: 16px;
+    font-weight: 800;
+    color: #fde047;
+    letter-spacing: 0.05em;
+  }
+  .ucapan-grid .congrats-box {
+    padding: 7px 9px;
+  }
+  .ucapan-grid .congrats-box h4 {
+    font-size: 9.6px;
+  }
+  .ucapan-grid .congrats-person strong {
+    font-size: 9.6px;
+  }
+  .ucapan-grid .congrats-person.has-photo {
+    flex-direction: column;
+    text-align: center;
+    padding: 5px 7px;
+    gap: 4px;
+    min-width: 0;
+  }
+  .ucapan-grid .ucapan-avatar-wrap {
+    width: 44px;
+    height: 52px;
+  }
+  .ucapan-empty-royal {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 20px;
+    border: 1.4px dashed rgba(253, 224, 71, 0.45);
+    border-radius: 12px;
+    background: rgba(15, 41, 92, 0.35);
+    color: #e2e8f0;
+  }
+  .ucapan-empty-royal .empty-seal {
+    font-size: 26px;
+    color: #fde047;
+    margin-bottom: 8px;
+  }
+  .ucapan-empty-royal h4 {
+    margin: 0 0 5px 0;
+    font-family: 'Georgia', serif;
+    font-size: 13px;
+    color: #fef08a;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .ucapan-empty-royal p {
+    margin: 0;
+    font-family: 'Segoe UI', sans-serif;
+    font-size: 10.5px;
+    line-height: 1.5;
+    color: #cbd5e1;
+    max-width: 280px;
+  }
+  .ucapan-footer-ribbon {
+    position: relative;
+    z-index: 2;
+    margin-top: 8px;
+    padding-top: 6px;
+    border-top: 1px solid rgba(253, 224, 71, 0.38);
+    text-align: center;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    font-size: 8.2px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    color: #fde047;
+    text-transform: uppercase;
+    flex-shrink: 0;
+  }
+
+  /* ADMIN VISUAL LIST UNTUK FOTO UCAPAN GOOGLE DRIVE */
+  .ucapan-admin-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    margin-top: 0.65rem;
+  }
+  .ucapan-admin-item {
+    display: grid;
+    grid-template-columns: 46px minmax(140px, 1fr) minmax(200px, 1.3fr) auto;
+    gap: 0.65rem;
+    align-items: center;
+    padding: 0.55rem 0.7rem;
+    border-radius: 10px;
+    background: rgba(15, 23, 42, 0.62);
+    border: 1px solid rgba(234, 179, 8, 0.28);
+  }
+  @media (max-width: 760px) {
+    .ucapan-admin-item {
+      grid-template-columns: 44px 1fr;
+    }
+  }
+  .ucapan-admin-thumb {
+    width: 44px;
+    height: 52px;
+    border-radius: 7px;
+    overflow: hidden;
+    border: 1.5px solid #eab308;
+    background: #1e293b;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fde047;
+    font-weight: 800;
+    font-size: 0.85rem;
+    flex-shrink: 0;
+  }
+  .ucapan-admin-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 15%;
   }
 
   /* COVER PAGE */
@@ -3908,10 +4289,73 @@
     <div class="admin-subtab-panel" id="subtab-ucapan">
       <div class="panel">
         <div class="panel-header">
-          <h2>Halaman Belakang — Ucapan Selamat &amp; Sampul Belakang</h2>
-          <button type="button" class="btn btn-danger" id="btnResetUcapan">Kosongkan</button>
+          <div>
+            <h2>Halaman Belakang — Ucapan Selamat &amp; Sukses (Full Kertas + Foto Google Drive)</h2>
+            <div style="font-size:0.78rem;color:#94a3b8;margin-top:0.15rem;">Desain full-kertas Royal Navy &amp; Emas. Tambahkan pemberi ucapan beserta link foto Google Drive (pastikan akses file Drive disetel <strong>Siapa saja yang memiliki link — Pengakses lihat saja</strong>).</div>
+          </div>
+          <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary btn-sm" id="btnViewUcapanTop">Lihat di Flipbook</button>
+            <button type="button" class="btn btn-sm btn-danger" id="btnResetUcapan">Kosongkan Ucapan</button>
+          </div>
         </div>
-        <div class="cms-hint">Format tiap baris kartu ucapan: <strong>Instansi/Organisasi | Nama Pejabat/Ketua | Jabatan</strong> (pisahkan dengan tanda <code>|</code>; jika ada beberapa orang dalam satu kotak, tulis pada baris baru dengan nama instansi yang sama).</div>
+
+        <!-- FORM TAMBAH CEPAT + LINK GOOGLE DRIVE -->
+        <div style="margin-bottom:0.95rem;padding:0.85rem 0.95rem;border-radius:12px;background:rgba(15,23,42,0.68);border:1px solid rgba(234,179,8,0.42);">
+          <div style="font-size:0.85rem;font-weight:700;color:#fde047;margin-bottom:0.55rem;">✦ Tambah Pemberi Ucapan &amp; Foto Google Drive</div>
+          <div class="form-grid" style="grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:0.55rem;">
+            <div class="form-group" style="margin:0;">
+              <label for="qUcapanPage">Target Halaman</label>
+              <select id="qUcapanPage">
+                <option value="cUcapanHal1">Hal. 1 — Yayasan, Rektor &amp; IKA</option>
+                <option value="cUcapanHal2">Hal. 2 — Rektorat, LPPM/BPM &amp; Dosen</option>
+                <option value="cUcapanHal3">Hal. 3 — Fakultas Bisnis</option>
+                <option value="cUcapanHal4">Hal. 4 — Fakultas Hukum &amp; Staf</option>
+                <option value="cUcapanHal5">Hal. 5 — MPM &amp; BEM</option>
+                <option value="cUcapanHal6">Hal. 6 — UKM &amp; HMPS</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin:0;">
+              <label for="qUcapanOrg">Instansi / Organisasi *</label>
+              <input type="text" id="qUcapanOrg" placeholder="Contoh: Yayasan Perguruan Amsir">
+            </div>
+            <div class="form-group" style="margin:0;">
+              <label for="qUcapanNama">Nama Pemberi Ucapan *</label>
+              <input type="text" id="qUcapanNama" placeholder="Contoh: Prof. Dr. H. Bakhtiar Tijjang">
+            </div>
+            <div class="form-group" style="margin:0;">
+              <label for="qUcapanJabatan">Jabatan</label>
+              <input type="text" id="qUcapanJabatan" placeholder="Contoh: Rektor Institut Andi Sapada">
+            </div>
+            <div class="form-group" style="margin:0;grid-column:1 / -1;">
+              <label for="qUcapanFoto">Link Foto Google Drive (Opsional — otomatis dikonversi ke HD)</label>
+              <div style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;">
+                <input type="url" id="qUcapanFoto" style="flex:1;min-width:220px;" placeholder="https://drive.google.com/file/d/.../view?usp=sharing">
+                <button type="button" class="btn btn-gold" id="btnQuickAddUcapan">+ Tambahkan &amp; Simpan</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PENGELOLA FOTO GOOGLE DRIVE PER NAMA PEMBERI UCAPAN -->
+        <div style="margin-bottom:1rem;padding:0.85rem 0.95rem;border-radius:12px;background:rgba(15,23,42,0.52);border:1px solid var(--border);">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.6rem;flex-wrap:wrap;">
+            <div>
+              <div style="font-size:0.85rem;font-weight:700;color:#f8fafc;">Daftar Pemberi Ucapan &amp; Pasang Link Foto Google Drive</div>
+              <div style="font-size:0.74rem;color:#94a3b8;">Tempel link Google Drive langsung di samping setiap nama lalu klik <strong>Simpan Foto</strong>.</div>
+            </div>
+            <select id="ucapanManagerPageSelect" class="search-input" style="min-width:220px;">
+              <option value="cUcapanHal1">Hal. 1 — Yayasan, Rektor &amp; IKA</option>
+              <option value="cUcapanHal2">Hal. 2 — Rektorat, LPPM/BPM &amp; Dosen</option>
+              <option value="cUcapanHal3">Hal. 3 — Fakultas Bisnis</option>
+              <option value="cUcapanHal4">Hal. 4 — Fakultas Hukum &amp; Staf</option>
+              <option value="cUcapanHal5">Hal. 5 — MPM &amp; BEM</option>
+              <option value="cUcapanHal6">Hal. 6 — UKM &amp; HMPS</option>
+            </select>
+          </div>
+          <div id="ucapanAdminList" class="ucapan-admin-list"></div>
+        </div>
+
+        <!-- FORM EDIT TEKS MASSAL (FORMAT: Instansi | Nama | Jabatan | Link Foto) -->
         <form id="formUcapan" class="form-grid">
           <div class="form-group full">
             <label for="cUcapanJudul">Judul Halaman Ucapan Selamat (gunakan Enter untuk baris baru)</label>
@@ -3919,34 +4363,34 @@
           </div>
           <div class="form-group">
             <label for="cUcapanHal1">Hal. 1 — Yayasan, Rektor &amp; Ketua IKA</label>
-            <textarea id="cUcapanHal1" rows="6" placeholder="Yayasan | Nama | Jabatan"></textarea>
+            <textarea id="cUcapanHal1" rows="5" placeholder="Instansi | Nama | Jabatan | Link Google Drive"></textarea>
           </div>
           <div class="form-group">
             <label for="cUcapanHal2">Hal. 2 — Rektorat, LPPM/BPM &amp; Dosen</label>
-            <textarea id="cUcapanHal2" rows="6" placeholder="Rektorat | Nama | Jabatan"></textarea>
+            <textarea id="cUcapanHal2" rows="5" placeholder="Instansi | Nama | Jabatan | Link Google Drive"></textarea>
           </div>
           <div class="form-group">
             <label for="cUcapanHal3">Hal. 3 — Fakultas Bisnis</label>
-            <textarea id="cUcapanHal3" rows="6" placeholder="Fakultas Bisnis | Nama | Jabatan"></textarea>
+            <textarea id="cUcapanHal3" rows="5" placeholder="Instansi | Nama | Jabatan | Link Google Drive"></textarea>
           </div>
           <div class="form-group">
             <label for="cUcapanHal4">Hal. 4 — Fakultas Hukum &amp; Daftar Staf</label>
-            <textarea id="cUcapanHal4" rows="6" placeholder="Fakultas Hukum | Nama | Jabatan"></textarea>
+            <textarea id="cUcapanHal4" rows="5" placeholder="Instansi | Nama | Jabatan | Link Google Drive"></textarea>
           </div>
           <div class="form-group">
             <label for="cUcapanHal5">Hal. 5 — MPM &amp; BEM</label>
-            <textarea id="cUcapanHal5" rows="5" placeholder="BEM Institut | Nama | Jabatan"></textarea>
+            <textarea id="cUcapanHal5" rows="4" placeholder="Instansi | Nama | Jabatan | Link Google Drive"></textarea>
           </div>
           <div class="form-group">
             <label for="cUcapanHal6">Hal. 6 — UKM &amp; HMPS</label>
-            <textarea id="cUcapanHal6" rows="6" placeholder="HMPS / UKM | Nama | Ketua"></textarea>
+            <textarea id="cUcapanHal6" rows="5" placeholder="Instansi | Nama | Jabatan | Link Google Drive"></textarea>
           </div>
           <div class="form-group full">
             <label for="cBackCoverText">Teks Sampul Belakang (gunakan Enter untuk baris baru)</label>
-            <textarea id="cBackCoverText" rows="4"></textarea>
+            <textarea id="cBackCoverText" rows="3"></textarea>
           </div>
           <div class="form-group full cms-actions-row">
-            <button type="submit" class="btn btn-success">Simpan Halaman Ucapan &amp; Sampul Belakang</button>
+            <button type="submit" class="btn btn-success">Simpan Semua Perubahan Ucapan &amp; Sampul Belakang</button>
             <button type="button" class="btn btn-primary" id="btnViewUcapan">Lihat Ucapan di Flipbook</button>
           </div>
         </form>
@@ -4818,6 +5262,14 @@
     }).join("");
   }
 
+  function getUcapanInitials(name, org) {
+    const src = String(name || org || "IAS").replace(/[^a-zA-Z\s]/g, " ").trim();
+    const parts = src.split(/\s+/).filter(Boolean);
+    if (!parts.length) return "IAS";
+    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+    return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+  }
+
   function renderUcapanCards(text, gridLayout) {
     const lines = String(text || "").split(/\r?\n/).map(l => l.trim()).filter(Boolean);
     if (!lines.length) return "";
@@ -4828,10 +5280,11 @@
       const org = parts[0] || "";
       const person = parts[1] || "";
       const role = parts[2] || "";
+      const photo = parts[3] ? convertGoogleDrivePhotoUrl(parts[3]) : "";
       if (!gridLayout && org && map.has(org) && org !== "Yayasan Perguruan Amsir Parepare") {
-        map.get(org).entries.push({ person, role });
+        map.get(org).entries.push({ person, role, photo });
       } else {
-        const g = { org, entries: (person || role) ? [{ person, role }] : [] };
+        const g = { org, entries: (person || role || photo) ? [{ person, role, photo }] : [] };
         groups.push(g);
         if (!gridLayout && org && org !== "Yayasan Perguruan Amsir Parepare") map.set(org, g);
       }
@@ -4839,20 +5292,36 @@
 
     const cards = groups.map(g => {
       if (g.org.toUpperCase() === "STAF" && g.entries.length) {
-        const list = g.entries[0].person.split(";").map(s => esc(s.trim())).filter(Boolean).join("<br>");
-        return `<div class="congrats-box" style="margin-top:6px;"><div style="font-weight:700;font-size:10.5px;line-height:1.75;">${list}</div></div>`;
+        const list = g.entries[0].person.split(";").map(s => esc(s.trim())).filter(Boolean).join(" &nbsp;•&nbsp; ");
+        return `<div class="congrats-box"><h4>STAF &amp; TENAGA KEPENDIDIKAN</h4><div class="congrats-divider"></div><div style="font-weight:700;font-size:10.2px;line-height:1.72;color:#0f172a;">${list}</div></div>`;
       }
-      const body = g.entries.map(e => {
+      const anyPhoto = g.entries.some(e => e.photo);
+      const isSoloSpotlight = !gridLayout && g.entries.length === 1 && g.entries[0].photo;
+      const bodyItems = g.entries.map(e => {
         const nameHtml = e.person ? `<strong>${esc(e.person)}</strong>` : "";
-        const roleHtml = e.role ? esc(e.role) : "";
+        const roleHtml = e.role ? `<span class="congrats-person-role">${esc(e.role)}</span>` : "";
+        if (e.photo) {
+          const initials = esc(getUcapanInitials(e.person, g.org));
+          return `<div class="congrats-person has-photo${isSoloSpotlight ? " solo-spotlight" : ""}">
+            <div class="ucapan-avatar-wrap">
+              <img class="ucapan-avatar" src="${esc(e.photo)}" alt="${esc(e.person || g.org)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='flex';">
+              <span class="ucapan-avatar-fallback" style="display:none;align-items:center;justify-content:center;width:100%;height:100%;">${initials}</span>
+            </div>
+            <div>${nameHtml}${roleHtml}</div>
+          </div>`;
+        }
         return `<div class="congrats-person">${nameHtml}${roleHtml}</div>`;
       }).join("");
+      const body = anyPhoto ? `<div class="ucapan-people-row">${bodyItems}</div>` : bodyItems;
+      const dividerHtml = body ? `<div class="congrats-divider"></div>` : "";
       const titleMargin = body ? "" : ' style="margin:0;"';
-      return `<div class="congrats-box"><h4${titleMargin}>${nl2br(g.org)}</h4>${body}</div>`;
+      return `<div class="congrats-box"><h4${titleMargin}>${nl2br(g.org)}</h4>${dividerHtml}${body}</div>`;
     });
 
-    if (gridLayout) return `<div class="congrats-grid">${cards.join("")}</div>`;
-    return cards.join("");
+    if (gridLayout) {
+      return `<div class="ucapan-grid">${cards.join("")}</div>`;
+    }
+    return `<div class="ucapan-stack">${cards.join("")}</div>`;
   }
 
   function buildOpeningPages() {
@@ -5155,14 +5624,63 @@
 
   function buildClosingPages() {
     const bc = state.bookContent;
-    const titleHtml = `<div class="doc-title" style="font-size:13px;margin-bottom:10px;">${nl2br(bc.ucapanJudul)}</div>`;
+    const cornerSvg = `<svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true">
+      <path d="M2 38 L2 6 Q2 2 6 2 L38 2" fill="none" stroke="#fde047" stroke-width="2.4"/>
+      <path d="M8 30 L8 10 Q8 8 10 8 L30 8" fill="none" stroke="#f59e0b" stroke-width="1.2" opacity="0.85"/>
+      <circle cx="8" cy="8" r="2.6" fill="#fef08a"/>
+    </svg>`;
 
     const buildUcapanPage = (rawText, label, isGrid, includeTitle) => {
       const cards = renderUcapanCards(rawText, isGrid);
-      const inner = cards
-        ? (includeTitle ? titleHtml : "") + cards
-        : (includeTitle ? titleHtml : "") + renderEmptyState(label);
-      return wrapOfficialPage(inner, "");
+      const cleanLabel = label.replace(/^Ucapan\s+/i, "");
+      const bannerTitle = bc.ucapanJudul ? nl2br(bc.ucapanJudul) : "WISUDAWAN &amp; WISUDAWATI WISUDA VI INSTITUT ANDI SAPADA";
+      const bannerHtml = `
+        <div class="ucapan-banner">
+          <div class="ucapan-crest-row">
+            <span class="ucapan-crest-line"></span>
+            <span class="ucapan-crest-diamond">✦</span>
+            <img class="ucapan-crest-logo" src="${ASSETS.logo}" alt="Logo Institut Andi Sapada">
+            <span class="ucapan-crest-diamond">✦</span>
+            <span class="ucapan-crest-line right"></span>
+          </div>
+          <div class="ucapan-banner-eyebrow">SELAMAT &amp; SUKSES</div>
+          <div class="ucapan-banner-title">${includeTitle ? bannerTitle : esc(cleanLabel)}</div>
+          ${includeTitle ? `<div class="ucapan-banner-sub">✦ ${esc(cleanLabel)} ✦</div>` : ""}
+        </div>`;
+      const bodyHtml = cards || `
+        <div class="ucapan-empty-royal">
+          <div class="empty-seal">✦</div>
+          <h4>${esc(label)}</h4>
+          <p>Belum ada daftar pemberi ucapan pada lembar ini. Tambahkan nama, jabatan, dan link foto Google Drive melalui Dashboard Admin &rarr; <strong>Halaman Belakang (Ucapan)</strong>.</p>
+        </div>`;
+      return `
+        <div class="ucapan-fullpage">
+          <svg class="ucapan-bg-svg" viewBox="0 0 600 840" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="goldGlow" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#fde047" stop-opacity="0.22"/>
+                <stop offset="100%" stop-color="#eab308" stop-opacity="0.02"/>
+              </linearGradient>
+            </defs>
+            <path d="M 0 0 L 240 0 Q 120 95 0 205 Z" fill="url(#goldGlow)"/>
+            <path d="M 600 840 L 350 840 Q 480 730 600 615 Z" fill="url(#goldGlow)"/>
+            <path d="M 0 0 L 600 180 L 600 200 L 0 20 Z" fill="#fde047" opacity="0.035"/>
+            <path d="M 0 820 L 600 640 L 600 660 L 0 840 Z" fill="#fde047" opacity="0.035"/>
+            <circle cx="515" cy="115" r="150" fill="none" stroke="#60a5fa" stroke-width="1.2" opacity="0.14"/>
+            <circle cx="85" cy="725" r="175" fill="none" stroke="#fde047" stroke-width="1.2" opacity="0.13"/>
+          </svg>
+          <div class="ucapan-sheet">
+            <div class="ucapan-flourish tl">${cornerSvg}</div>
+            <div class="ucapan-flourish tr">${cornerSvg}</div>
+            <div class="ucapan-flourish bl">${cornerSvg}</div>
+            <div class="ucapan-flourish br">${cornerSvg}</div>
+            <img class="ucapan-watermark" src="${ASSETS.logo}" alt="" aria-hidden="true">
+            ${bannerHtml}
+            ${bodyHtml}
+            <div class="ucapan-footer-ribbon">✦ &nbsp; WISUDA VI INSTITUT ANDI SAPADA • T.A 2026 / 2027 &nbsp; ✦</div>
+          </div>
+        </div>
+      `;
     };
 
     const backCover = `
@@ -5550,6 +6068,7 @@
     document.getElementById("cUcapanHal5").value = bc.ucapanHal5 || "";
     document.getElementById("cUcapanHal6").value = bc.ucapanHal6 || "";
     document.getElementById("cBackCoverText").value = bc.backCoverText || "";
+    if (typeof renderUcapanAdminList === "function") renderUcapanAdminList();
   }
 
   function jumpToBookKey(key) {
@@ -6880,7 +7399,130 @@
       });
     });
 
-    /* Ucapan Selamat */
+    /* Ucapan Selamat & Pengelola Foto Google Drive */
+    function renderUcapanAdminList() {
+      const container = document.getElementById("ucapanAdminList");
+      const sel = document.getElementById("ucapanManagerPageSelect");
+      if (!container || !sel) return;
+      const targetId = sel.value || "cUcapanHal1";
+      const ta = document.getElementById(targetId);
+      const raw = ta ? ta.value : "";
+      const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      if (!lines.length) {
+        container.innerHTML = `<div style="padding:0.75rem;border-radius:8px;border:1px dashed var(--border);color:#94a3b8;font-size:0.8rem;text-align:center;">Belum ada pemberi ucapan di halaman ini. Gunakan form <strong>Tambah Pemberi Ucapan</strong> di atas.</div>`;
+        return;
+      }
+      container.innerHTML = lines.map((line, idx) => {
+        const parts = line.split("|").map(x => x.trim());
+        const org = parts[0] || "";
+        const person = parts[1] || "";
+        const role = parts[2] || "";
+        const rawPhoto = parts[3] || "";
+        const photoUrl = rawPhoto ? convertGoogleDrivePhotoUrl(rawPhoto) : "";
+        const initials = esc(getUcapanInitials(person, org));
+        const thumbHtml = photoUrl
+          ? `<img src="${esc(photoUrl)}" alt="${esc(person || org)}" referrerpolicy="no-referrer" onerror="this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='inline';"><span style="display:none;">${initials}</span>`
+          : `<span>${initials}</span>`;
+        return `
+          <div class="ucapan-admin-item" data-ucapan-idx="${idx}">
+            <div class="ucapan-admin-thumb">${thumbHtml}</div>
+            <div style="min-width:0;">
+              <div style="font-size:0.82rem;font-weight:700;color:#f8fafc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(person || org)}</div>
+              <div style="font-size:0.73rem;color:#fde047;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(role || (person ? org : ""))}</div>
+              ${person && org ? `<div style="font-size:0.7rem;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(org)}</div>` : ""}
+            </div>
+            <div style="display:flex;gap:0.4rem;align-items:center;">
+              <input type="url" class="ucapan-row-photo-input" data-idx="${idx}" value="${esc(rawPhoto)}" placeholder="Tempel link Google Drive foto..." style="flex:1;min-width:140px;padding:0.42rem 0.6rem;border-radius:8px;border:1px solid var(--border);background:rgba(2,6,23,0.65);color:#f8fafc;font-size:0.76rem;">
+              <button type="button" class="btn btn-sm btn-gold btn-save-ucapan-photo" data-idx="${idx}">Simpan Foto</button>
+            </div>
+            <button type="button" class="btn btn-sm btn-danger btn-del-ucapan-row" data-idx="${idx}" title="Hapus baris ini">Hapus</button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    const selUcapanMgr = document.getElementById("ucapanManagerPageSelect");
+    if (selUcapanMgr) {
+      selUcapanMgr.addEventListener("change", () => {
+        const qSel = document.getElementById("qUcapanPage");
+        if (qSel) qSel.value = selUcapanMgr.value;
+        renderUcapanAdminList();
+      });
+    }
+    const qUcapanPageEl = document.getElementById("qUcapanPage");
+    if (qUcapanPageEl) {
+      qUcapanPageEl.addEventListener("change", () => {
+        if (selUcapanMgr) selUcapanMgr.value = qUcapanPageEl.value;
+        renderUcapanAdminList();
+      });
+    }
+
+    const ucapanAdminListEl = document.getElementById("ucapanAdminList");
+    if (ucapanAdminListEl) {
+      ucapanAdminListEl.addEventListener("click", (e) => {
+        const saveBtn = e.target.closest(".btn-save-ucapan-photo");
+        const delBtn = e.target.closest(".btn-del-ucapan-row");
+        if (!saveBtn && !delBtn) return;
+        const targetId = (document.getElementById("ucapanManagerPageSelect") || {}).value || "cUcapanHal1";
+        const ta = document.getElementById(targetId);
+        if (!ta) return;
+        const lines = ta.value.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        const idx = parseInt((saveBtn || delBtn).getAttribute("data-idx"), 10);
+        if (isNaN(idx) || idx < 0 || idx >= lines.length) return;
+
+        if (saveBtn) {
+          const inp = ucapanAdminListEl.querySelector(`.ucapan-row-photo-input[data-idx="${idx}"]`);
+          const rawUrl = inp ? inp.value.trim() : "";
+          const converted = rawUrl ? convertGoogleDrivePhotoUrl(rawUrl) : "";
+          const parts = lines[idx].split("|").map(x => x.trim());
+          const org = parts[0] || "";
+          const person = parts[1] || "";
+          const role = parts[2] || "";
+          lines[idx] = converted ? `${org} | ${person} | ${role} | ${converted}` : `${org} | ${person} | ${role}`;
+          ta.value = lines.join("\n");
+          document.getElementById("formUcapan").dispatchEvent(new Event("submit", { cancelable: true }));
+          renderUcapanAdminList();
+          showToast(converted ? "Link foto Google Drive berhasil disimpan!" : "Link foto dihapus.", "success");
+          return;
+        }
+
+        if (delBtn) {
+          lines.splice(idx, 1);
+          ta.value = lines.join("\n");
+          document.getElementById("formUcapan").dispatchEvent(new Event("submit", { cancelable: true }));
+          renderUcapanAdminList();
+          showToast("Baris pemberi ucapan dihapus.", "success");
+        }
+      });
+    }
+
+    const btnQuickUcapan = document.getElementById("btnQuickAddUcapan");
+    if (btnQuickUcapan) {
+      btnQuickUcapan.addEventListener("click", () => {
+        const targetId = document.getElementById("qUcapanPage").value;
+        const org = document.getElementById("qUcapanOrg").value.trim();
+        const nama = document.getElementById("qUcapanNama").value.trim();
+        const jab = document.getElementById("qUcapanJabatan").value.trim();
+        const rawFoto = document.getElementById("qUcapanFoto").value.trim();
+        if (!org && !nama) {
+          showToast("Isi minimal Instansi/Organisasi atau Nama Pemberi Ucapan.", "error");
+          return;
+        }
+        const foto = rawFoto ? convertGoogleDrivePhotoUrl(rawFoto) : "";
+        const line = foto ? `${org} | ${nama} | ${jab} | ${foto}` : `${org} | ${nama} | ${jab}`;
+        const ta = document.getElementById(targetId);
+        if (ta) {
+          ta.value = ta.value.trim() ? (ta.value.trim() + "\n" + line) : line;
+        }
+        if (selUcapanMgr) selUcapanMgr.value = targetId;
+        document.getElementById("qUcapanNama").value = "";
+        document.getElementById("qUcapanJabatan").value = "";
+        document.getElementById("qUcapanFoto").value = "";
+        document.getElementById("formUcapan").dispatchEvent(new Event("submit", { cancelable: true }));
+        renderUcapanAdminList();
+      });
+    }
+
     document.getElementById("formUcapan").addEventListener("submit", (e) => {
       e.preventDefault();
       Object.assign(state.bookContent, {
@@ -6895,8 +7537,12 @@
       });
       saveBookContent();
       refreshAll();
-      showToast("Halaman Belakang (Ucapan Selamat) berhasil disimpan.", "success");
+      renderUcapanAdminList();
+      showToast("Halaman Belakang (Ucapan Selamat) & Sampul Belakang tersimpan!", "success");
     });
+
+    const btnViewUcapanTop = document.getElementById("btnViewUcapanTop");
+    if (btnViewUcapanTop) btnViewUcapanTop.addEventListener("click", () => jumpToBookKey("ucapan"));
     document.getElementById("btnViewUcapan").addEventListener("click", () => jumpToBookKey("ucapan"));
     document.getElementById("btnResetUcapan").addEventListener("click", () => {
       openConfirm("Kosongkan Halaman Ucapan", "Kosongkan seluruh kartu Ucapan Selamat?", () => {
